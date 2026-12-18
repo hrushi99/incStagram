@@ -121,12 +121,9 @@ I built this project for myself as an alternative to DFInstagram which hasn't be
 
 ## How do I get notified when there is a new update ?
 
-FeurStagram checks GitHub for a newer release on every launch and shows a
-download prompt when your build is out of date. This **automatic update check**
-is on by default and can be turned off in the FeurStagram settings page
-(Updates section).
+Open **Settings → Updates → Check for updates** to check releases from **hrushi99/incStagram**. Tap **Update** to download a compatible APK. Android asks you to confirm installation.
 
-There is also a story on **the official FeurStagram** account every time there
+Upstream also posts a story on **the official FeurStagram** account every time there
 is an update. The previous account, @feurstagram_off, was banned by Instagram on
 December 4, 2026. The official account is now **@feurapps**:
 
@@ -166,7 +163,7 @@ combination.
 | **Ads** (feed, Reels, Stories) | Blocked | Yes | Response filtering + feed-parse filtering |
 | **Comments** (posts, Reels, stories) | Visible | Yes | UI state hooks + comment-list request cancelled |
 | **Threads button (profile header)** | Hidden | Yes | View visibility hidden |
-| **Analytics & telemetry** | Blocked | Yes (stays reversible under the permanent lock) | Upload requests cancelled |
+| **Analytics & telemetry** | Blocked | No | Upload requests cancelled |
 | **Shopping / commerce preloads** | Native | No | Instagram requests preserved |
 
 **Following feed only** is a softer alternative to blocking the Home Feed
@@ -231,9 +228,9 @@ window, with a back arrow; Back returns to the overview. The sections are:
 - **Feed** — *Following feed only*: restrict the Home Feed to accounts you
   follow (chronological), instead of the recommended feed. Has effect only when
   the Home Feed is left unblocked.
-- **Privacy** — *Block telemetry* (on by default, after an update too): cancels
+- **Privacy** — The app always cancels the five known requests for
   Instagram's usage-analytics uploads (see [Telemetry blocking](docs/HOW_IT_WORKS.md#telemetry-blocking)).
-  It is independent of the Ads block and stays reversible under the permanent lock.
+  This applies independently of the Ads setting.
   *Ghost mode* adds three independent options, all off by default: *Hide DM read
   receipts* (people don't get "Seen"; the chat stays unread on your phone too, and
   replying does not send a receipt), *Hide typing indicator* and *Hide story views*
@@ -254,17 +251,7 @@ window, with a back arrow; Back returns to the overview. The sections are:
   icon is hidden can't be picked, and stops being used if you hide it later:
   landing on it would hand back exactly what you removed. Instagram then opens
   on the Home feed, or on the first icon of the bar if Home is hidden too.
-- **Updates** — after an update, the first launch shows a **What's new** card with
-  that version's release notes. Then, *Automatic update check* (on by default): on launch,
-  FeurStagram checks GitHub for a newer release and, if your build is out of
-  date, opens a page showing what changed in it. Closed with *Later*, the page does
-  not come back for that release: a small card with the same *Update* button
-  announces it every second launch instead. Choosing *Update* downloads the
-  APK on a progress page you can cancel — or leave, in which case the download
-  carries on in a notification — then hands it to Android's installer. No
-  browser, no manual download. Turn the check off here if you'd rather look
-  yourself.
-- **Support** — opens the project's [GitHub Sponsors](https://github.com/sponsors/jean-voila) page.
+- **Updates** — tap **Check for updates** to see a newer fork release and its notes.
 - **Permanent lock** and **Done** buttons pinned at the bottom so they stay
   reachable on any screen size.
 

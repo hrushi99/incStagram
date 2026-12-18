@@ -22,11 +22,8 @@ import android.widget.TextView;
 import java.io.InputStream;
 
 /**
- * A one-time card presenting Quoicouview mode, with a screenshot of it, shown
- * after the update that brings it: between the "follow the official account"
- * card and "What's new". "Turn it on" switches the mode on and restarts the app
- * the way the settings' Done does; anything else leaves it off, and the switch
- * stays first in the settings.
+ * A one-time introduction to Quoicouview mode. "Turn it on" enables the mode
+ * and restarts the app. The switch is also available in settings.
  *
  * The screenshot is not in the extension (which is code only): the Quoicouview
  * assets patch adds it to the APK's assets. Without it the card simply shows no

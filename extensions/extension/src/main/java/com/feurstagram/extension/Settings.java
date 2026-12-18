@@ -5,7 +5,6 @@ import android.app.Dialog;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.content.ContextWrapper;
-import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -13,7 +12,6 @@ import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
-import android.net.Uri;
 import android.os.Build;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -120,11 +118,7 @@ public final class Settings {
         ProfileSettingsButton.install(tabBar);
         Hiders.installAll(tabBar);
         Context activity = getActivityContext(tabBar);
-        // The page announcing the new official account comes first, then the card
-        // presenting Quoicouview mode; "What's new" waits until both are dismissed.
-        NewAccountPage.maybeShow(activity, () ->
-                QuoicouviewIntro.maybeShow(activity, () -> UpdateChecker.checkWhatsNew(activity)));
-        UpdateChecker.check(activity);
+        QuoicouviewIntro.maybeShow(activity, () -> {});
     }
 
     /**
@@ -679,7 +673,7 @@ public final class Settings {
             LinearLayout update = addSection(context, column, "Update");
             addSectionRow(context, update, "download", "Update available",
                     "FeurStagram " + pending + " is out",
-                    () -> UpdateChecker.openPendingUpdate(context));
+                    () -> pages.open("Updates", "Check GitHub for a newer release.", Settings::buildUpdates));
             sealGroup(context, update);
         }
 
@@ -716,10 +710,8 @@ public final class Settings {
                 () -> pages.open("Display and popups", "How Instagram looks and talks to you.",
                         Settings::buildDisplay));
         addSectionRow(context, app, "download", "Updates",
-                Config.isAutoUpdateEnabled() ? "Automatic check on" : "Automatic check off",
+                "Check manually on GitHub",
                 () -> pages.open("Updates", "Keep Feurstagram current.", Settings::buildUpdates));
-        addSectionRow(context, app, "heart", "Support", "Help keep the project going",
-                () -> pages.open("Support", "FeurStagram is free and open source.", Settings::buildSupport));
         sealGroup(context, app);
     }
 
@@ -819,10 +811,6 @@ public final class Settings {
     }
 
     private static void buildPrivacy(Context context, LinearLayout column) {
-        LinearLayout telemetry = addGroup(context, column);
-        addRow(context, telemetry, "Block telemetry", "block_telemetry", Config.isTelemetryBlocked());
-        sealGroup(context, telemetry);
-
         LinearLayout ghost = addSection(context, column, "Ghost mode");
         addRow(context, ghost, "Hide DM read receipts", "ghost_dm_seen", Config.getBlocked("ghost_dm_seen", false));
         addRow(context, ghost, "Hide typing indicator", "ghost_typing", Config.getBlocked("ghost_typing", false));
@@ -835,34 +823,14 @@ public final class Settings {
         for (String key : new String[] {"ghost_dm_seen", "ghost_typing", "ghost_story_views"}) {
             if (Config.getBlocked(key, false)) ghost++;
         }
-        return (Config.isTelemetryBlocked() ? "Telemetry blocked" : "Telemetry allowed")
+        return "Telemetry blocked"
                 + (ghost == 0 ? "" : ", ghost mode " + ghost + " of 3");
     }
 
     private static void buildUpdates(Context context, LinearLayout column) {
-        LinearLayout updates = addGroup(context, column);
-        addRow(context, updates, "Automatic update check", "auto_update", Config.isAutoUpdateEnabled());
-        sealGroup(context, updates);
-
         Button checkUpdate = makeButton(context, "Check for updates", SURFACE_CONTAINER_HIGH, ON_SURFACE, true);
         checkUpdate.setOnClickListener(v -> UpdateChecker.checkNow(context));
         column.addView(checkUpdate, stackedButtonParams(context, 12));
-    }
-
-    private static void buildSupport(Context context, LinearLayout column) {
-        Button sponsors = makeButton(context, "Donate on GitHub Sponsors", 0, ON_SURFACE, false);
-        sponsors.setBackground(outlined(context, OUTLINE_VARIANT));
-        sponsors.setOnClickListener(v -> openUrl(context, "https://github.com/sponsors/jean-voila"));
-        column.addView(sponsors, stackedButtonParams(context, 16));
-
-        Button coffee = makeButton(context, "☕  Buy me a coffee", SURFACE_CONTAINER_HIGH, ON_SURFACE, true);
-        coffee.setOnClickListener(v -> openUrl(context, "https://buymeacoffee.com/jean_voila"));
-        column.addView(coffee, stackedButtonParams(context, 10));
-
-        Button star = makeButton(context, "Star FeurStagram on GitHub", 0, ON_SURFACE, false);
-        star.setBackground(outlined(context, OUTLINE_VARIANT));
-        star.setOnClickListener(v -> openUrl(context, "https://github.com/jean-voila/FeurStagram"));
-        column.addView(star, stackedButtonParams(context, 10));
     }
 
     private static String displaySummary() {
@@ -1235,17 +1203,6 @@ public final class Settings {
         });
     }
 
-    private static void openUrl(Context context, String url) {
-        if (context == null) return;
-        try {
-            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            context.startActivity(intent);
-        } catch (Throwable t) {
-            Toast.makeText(context, "No browser available", Toast.LENGTH_LONG).show();
-        }
-    }
-
     // --- Grouped lists --------------------------------------------------------
 
     /** A sentence-case section label, M3 Expressive style (not all-caps). */
@@ -1365,7 +1322,6 @@ public final class Settings {
     }
 
     private static String supportText(String key) {
-        if (key.equals("auto_update")) return "Check GitHub for a new version on launch.";
         if (key.equals("block_ads")) return "Block sponsored ads across Instagram.";
         if (key.equals("block_comments")) return "Hide comment buttons, counts and lists on posts, Reels and stories.";
         if (key.equals("ghost_dm_seen")) {
@@ -1374,9 +1330,6 @@ public final class Settings {
         if (key.equals("ghost_typing")) return "People don't see “typing…” while you write to them.";
         if (key.equals("ghost_story_views")) {
             return "Watch stories without appearing in their viewers. Rings still turn grey for you.";
-        }
-        if (key.equals("block_telemetry")) {
-            return "Stop the usage analytics Instagram uploads in the background. Sign-in, security checks and messages are not affected. Stays reversible under the permanent lock.";
         }
         if (key.equals("limit_following_feed")) return "Show only accounts you follow (needs the feed unblocked).";
         if (key.equals("hide_toasts")) return "Hide every Instagram popup, including “couldn’t refresh feed”.";

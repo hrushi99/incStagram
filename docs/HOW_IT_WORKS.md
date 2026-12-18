@@ -70,8 +70,7 @@ chunk boundaries without buffering a full response. Non-success HTTP responses p
 through unchanged. Parse hooks also suppress home feed units and story-tray entries.
 
 ## Telemetry blocking
-With **Block telemetry** on (the default, *Privacy* page of the settings), the
-requests that upload Instagram's usage analytics are cancelled as they start, the
+The five known requests that upload Instagram's usage analytics are cancelled as they start, the
 way a network failure would: the Pigeon/Falco event batches (`/pigeon_nest`,
 `/logging_client_events` on graph.instagram.com and graph.facebook.com), the
 experiment-exposure log (`/launcher/mobileconfiglogging/`), activity-feed impression
@@ -79,8 +78,7 @@ logs (`/news/log/`) and Meta's ad-measurement pixel loaded into the in-app brows
 (`/fbevents.js`). Nothing else is cancelled: sign-in, two-factor, integrity and
 security checks, configuration, uploads, messages and every content request keep
 Instagram's native behaviour, and read receipts and story views are left to the
-ghost-mode options. The toggle is independent of **Ads** and is not frozen by the
-permanent lock. Turning it off restores Instagram's own telemetry.
+ghost-mode options. Blocking applies independently of the **Ads** setting.
 
 FeurStagram adds no synthetic views, interactions, heartbeat requests or background
 polling. This does not establish why an account was restricted, and does not

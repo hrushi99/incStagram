@@ -236,10 +236,6 @@ public final class DebugBridge {
                 return touch(intent);
             case "FIELDS":
                 return fields(intent);
-            case "UPDATE":
-                return update();
-            case "WHATSNEW":
-                return whatsNew();
             case "INTRO":
                 return intro();
             case "TRACE":
@@ -708,26 +704,6 @@ public final class DebugBridge {
         return "restarting";
     }
 
-    /**
-     * Run the update check the way the Settings button does. It has to go through
-     * the tab bar's Activity: the prompt is a Dialog, and a Dialog on the
-     * application context has no window token.
-     */
-    private static String update() {
-        ViewGroup tabBar = sTabBar.get();
-        if (tabBar == null) return "ERROR no tab bar (open the app first)";
-        tabBar.post(() -> {
-            Context activity = Settings.getActivityContext(tabBar);
-            if (activity != null) UpdateChecker.checkNow(activity);
-        });
-        return "update check started (pretending " + PRETEND_VERSION + " is installed)";
-    }
-
-    /**
-     * Show the "What's new" card for the latest published release. The real one
-     * only fires when the installed version changes, which can't be staged on a
-     * device, so this drives the same card straight from the newest release.
-     */
     /** Show the card presenting Quoicouview mode, whether or not it is due. */
     private static String intro() {
         ViewGroup tabBar = sTabBar.get();
@@ -737,16 +713,6 @@ public final class DebugBridge {
             if (activity != null) QuoicouviewIntro.showNow(activity);
         });
         return "showing the Quoicouview card";
-    }
-
-    private static String whatsNew() {
-        ViewGroup tabBar = sTabBar.get();
-        if (tabBar == null) return "ERROR no tab bar (open the app first)";
-        tabBar.post(() -> {
-            Context activity = Settings.getActivityContext(tabBar);
-            if (activity != null) UpdateChecker.showLatestNotes(activity);
-        });
-        return "showing latest release notes";
     }
 
     /**

@@ -21,8 +21,7 @@ transport. The content switches filter successful delivery responses locally, af
 reception, so blocked lists do not reach the interface. HTTP errors and security
 notices retain Instagram's handling.
 
-**Telemetry is blocked by default.** With *Block telemetry* on (Settings → Privacy),
-the requests that upload Instagram's usage analytics are cancelled before they leave
+**Five known telemetry paths are always blocked.** The requests that upload Instagram's usage analytics are cancelled before they leave
 the phone: client event batches (`/pigeon_nest`, `/logging_client_events`), the
 experiment-exposure log, activity-feed impression logs and Meta's ad-measurement
 pixel in the in-app browser. Sign-in, two-factor, integrity and security checks,
@@ -30,9 +29,7 @@ configuration, uploads and messages are never cancelled. Read receipts, the typi
 indicator and story views are separate ghost-mode options (Settings → Privacy, all
 off by default): when on, Instagram's "mark thread seen" mutation is not queued, the
 composer no longer reports typing, and the request that reports watched stories is
-cancelled on the phone. The switch can be turned
-off at any time, including under the permanent lock, which restores Instagram's own
-telemetry.
+cancelled on the phone.
 
 Hidden content still consumes API data; CDN assets for removed media are not fetched
 just to simulate viewing them. No synthetic views, interactions or periodic traffic

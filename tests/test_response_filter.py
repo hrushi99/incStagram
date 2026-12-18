@@ -67,6 +67,16 @@ public class Harness {
             "https://example.com/api/v1/feed/timeline/", "https://instagram.com.evil.test/api/v1/feed/timeline/"};
         for (String url : allowed) if (Block.hidesResponse(URI.create(url))) throw new AssertionError(url);
         Config.block = false;
+        for (String path : new String[]{"/pigeon_nest", "/logging_client_events",
+                "/launcher/mobileconfiglogging/", "/news/log/", "/fbevents.js"}) {
+            try {
+                Block.onRequest(URI.create("https://graph.instagram.com" + path));
+                throw new AssertionError("Telemetry allowed: " + path);
+            } catch (java.io.IOException expected) {
+                if (!expected.getMessage().contains("Telemetry blocked")) throw expected;
+            }
+        }
+        Block.onRequest(URI.create("https://i.instagram.com/api/v1/feed/timeline/"));
         if (Block.hidesResponse(URI.create("https://i.instagram.com/api/v1/feed/timeline/"))) throw new AssertionError("toggle off");
         Config.block = true;
         Object ads = new Object();
@@ -123,7 +133,7 @@ class ResponseFilterTests(unittest.TestCase):
             + "static boolean isFollowingFeedOnly() { return true; }"
             + "static boolean getBlocked(String key, boolean value) { return value; }"
             + "".join(f"static boolean is{x}Blocked() {{ return block; }}" for x in
-                      ("Feed", "Stories", "Explore", "Reels", "Suggested", "Ads", "Telemetry", "Comments")) + "}")
+                      ("Feed", "Stories", "Explore", "Reels", "Suggested", "Ads", "Comments")) + "}")
         (cls.build / "DebugBridge.java").write_text("package com.feurstagram.extension; class DebugBridge {"
             "static boolean isNetworkTraceEnabled() { return false; }"
             "static void recordResponse(String p,int s,long r,long d,int n) { }"

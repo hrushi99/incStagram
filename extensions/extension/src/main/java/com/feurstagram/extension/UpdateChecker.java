@@ -2,7 +2,6 @@ package com.feurstagram.extension;
 
 import android.app.Dialog;
 import android.app.Activity;
-import android.app.Application;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -19,21 +18,15 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.LayerDrawable;
 import android.net.Uri;
 import android.os.Build;
-import android.os.Bundle;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.TypedValue;
-import android.util.Log;
 import android.view.Gravity;
-import android.view.View;
 import android.view.ViewGroup;
-import android.view.Window;
 import android.widget.Button;
-import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
-import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -49,10 +42,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Scanner;
-import java.util.Set;
-import java.util.Collections;
-import java.util.WeakHashMap;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Checks GitHub for a newer Feurstagram release and, if found, shows what changed
@@ -60,9 +49,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *
  * The flow is three screens: a full-screen "update available" page carrying the
  * release's own notes, a full-screen progress page while the APK downloads and is
- * staged, and then Android's own install confirmation. A release whose page was
- * closed without updating is announced again every {@link #REMINDER_EVERY} launches,
- * by a centred card instead of the page.
+ * staged, and then Android's own install confirmation.
  *
  * The download is done here rather than handed to the system
  * {@code DownloadManager} so its progress can be shown in the page and cancelled;
@@ -74,14 +61,10 @@ import java.util.concurrent.atomic.AtomicBoolean;
  */
 public final class UpdateChecker implements Runnable {
 
-    private static final String REPO = "jean-voila/Feurstagram";
+    private static final String REPO = "hrushi99/incStagram";
     private static final String LATEST_API = "https://api.github.com/repos/" + REPO + "/releases/latest";
     private static final String LATEST_PAGE = "https://github.com/" + REPO + "/releases/latest";
-    private static final String RELEASE_BY_TAG = "https://api.github.com/repos/" + REPO + "/releases/tags/";
     private static final String USER_AGENT = "Feurstagram-UpdateCheck";
-
-    /** A dismissed release comes back as a reminder card every this many launches. */
-    private static final int REMINDER_EVERY = 2;
 
     /** Action prefix for the per-session PackageInstaller status callback. */
     private static final String INSTALL_ACTION = "com.feurstagram.extension.INSTALL_STATUS";
@@ -89,11 +72,7 @@ public final class UpdateChecker implements Runnable {
     /** Where the download lands (app-specific external dir, no permission needed). */
     private static final String UPDATE_FILE_NAME = "feurstagram-update.apk";
 
-    private static boolean launchWatcherInstalled;
-    private static final AtomicBoolean automaticCheckRunning = new AtomicBoolean();
-    private static WeakReference<Activity> foregroundActivity = new WeakReference<>(null);
     private static WeakReference<Dialog> availablePrompt = new WeakReference<>(null);
-    private static boolean whatsNewChecked;
 
     /**
      * One update at a time, process-wide. Without this a second run can create a
@@ -104,80 +83,14 @@ public final class UpdateChecker implements Runnable {
     private static volatile boolean updateInFlight;
 
     private final Context context;
-    /** Manual checks always run and report the outcome (up-to-date / failure). */
-    private final boolean manual;
-
-    private UpdateChecker(Context context, boolean manual) {
+    private UpdateChecker(Context context) {
         this.context = context;
-        this.manual = manual;
     }
 
-    /** Install launch observation once, including returns to a still-running app. */
-    public static void check(Context context) {
-        if (!(context instanceof Activity) || launchWatcherInstalled) return;
-        Activity activity = (Activity) context;
-        launchWatcherInstalled = true;
-        foregroundActivity = new WeakReference<>(activity);
-        activity.getApplication().registerActivityLifecycleCallbacks(new LaunchWatcher(activity));
-        checkAutomatically(activity);
-    }
-
-    private static void checkAutomatically(Activity activity) {
-        if (!Config.isAutoUpdateEnabled() || !automaticCheckRunning.compareAndSet(false, true)) return;
-        if (DebugBridge.isNetworkTraceEnabled()) Log.i("FeurUpdate", "automatic check started");
-        new Thread(new UpdateChecker(activity, false), "FeurStagram-update-check").start();
-    }
-
-    private static final class LaunchWatcher implements Application.ActivityLifecycleCallbacks {
-        private final Set<Activity> started = Collections.newSetFromMap(new WeakHashMap<>());
-        private boolean foreground = true;
-        private boolean checkOnResume;
-
-        LaunchWatcher(Activity initial) {
-            // The tab-bar hook may run before or after the first onStart. A set
-            // avoids counting that same activity twice in either ordering.
-            started.add(initial);
-        }
-
-        @Override public void onActivityStarted(Activity activity) {
-            if (!foreground && started.isEmpty()) {
-                foreground = true;
-                checkOnResume = true;
-            }
-            started.add(activity);
-        }
-
-        @Override public void onActivityResumed(Activity activity) {
-            foregroundActivity = new WeakReference<>(activity);
-            if (checkOnResume) {
-                checkOnResume = false;
-                checkAutomatically(activity);
-            }
-        }
-
-        @Override public void onActivityPaused(Activity activity) {
-            if (foregroundActivity.get() == activity) foregroundActivity.clear();
-        }
-
-        @Override public void onActivityStopped(Activity activity) {
-            started.remove(activity);
-            if (started.isEmpty() && !activity.isChangingConfigurations()) foreground = false;
-        }
-
-        @Override public void onActivityDestroyed(Activity activity) { started.remove(activity); }
-        @Override public void onActivityCreated(Activity activity, Bundle state) {}
-        @Override public void onActivitySaveInstanceState(Activity activity, Bundle state) {}
-    }
-
-    /**
-     * Run an on-demand check (from the settings menu), regardless of the
-     * auto-update toggle or whether a check already ran this process. Always
-     * tells the user the result.
-     */
     public static void checkNow(Context context) {
         if (context == null) return;
         Toast.makeText(context, "Checking for updates…", Toast.LENGTH_SHORT).show();
-        new Thread(new UpdateChecker(context, true)).start();
+        new Thread(new UpdateChecker(context)).start();
     }
 
     @Override
@@ -188,7 +101,7 @@ public final class UpdateChecker implements Runnable {
 
             String tag = extractTagName(body);
             if (tag == null) {
-                if (manual) ui.post(() -> toast("Update check failed"));
+                ui.post(() -> toast("Update check failed"));
                 return;
             }
 
@@ -198,40 +111,23 @@ public final class UpdateChecker implements Runnable {
             Config.setLatestKnownRelease(newer ? tag : null);
             ProfileSettingsButton.refreshBadges();
             if (newer) {
-                // The page comes up once per release. Once closed without updating,
-                // the release is announced by a reminder card every REMINDER_EVERY
-                // launches (cold starts and returns to the app); the dot stays.
-                boolean reminder = !manual && tag.equals(Config.getDismissedUpdate());
-                if (reminder) {
-                    int launches = Config.getLaunchesSinceUpdateReminder() + 1;
-                    Config.setLaunchesSinceUpdateReminder(launches);
-                    if (launches < REMINDER_EVERY) return;
-                }
                 final boolean devBuild = "com.instagram.android.feurstagram.dev".equals(context.getPackageName());
                 final String apkUrl = devBuild ? null : extractApkUrl(body, isCloneBuild());
                 final String notes = extractReleaseBody(body);
                 final long size = apkUrl == null ? 0 : extractApkSize(body, isCloneBuild());
                 ui.post(() -> {
-                    Context target = manual ? context : foregroundActivity.get();
+                    Context target = context;
                     if (target instanceof Activity
                             && !((Activity) target).isFinishing() && !((Activity) target).isDestroyed()) {
                         Release release = new Release(tag, notes, apkUrl, size);
-                        if (reminder) showReminder(target, release, installed);
-                        else showPrompt(target, release, installed);
+                        showPrompt(target, release, installed);
                     }
                 });
-            } else if (manual) {
+            } else {
                 ui.post(() -> toast("FeurStagram is up to date (" + installed + ")"));
             }
         } catch (Throwable t) {
-            // Network/parse failures are non-fatal: silent for auto checks,
-            // reported for manual ones.
-            if (manual) ui.post(() -> toast("Update check failed"));
-        } finally {
-            if (!manual) {
-                automaticCheckRunning.set(false);
-                if (DebugBridge.isNetworkTraceEnabled()) Log.i("FeurUpdate", "automatic check finished");
-            }
+            ui.post(() -> toast("Update check failed"));
         }
     }
 
@@ -410,7 +306,7 @@ public final class UpdateChecker implements Runnable {
     }
 
     /**
-     * Whether the last check (automatic or manual) found a release newer than the
+     * Whether the last check found a release newer than the
      * one running. Read from the stored tag, so it holds across launches without a
      * network call, and goes false by itself once that release is installed.
      */
@@ -424,12 +320,6 @@ public final class UpdateChecker implements Runnable {
     /** The pending release's version ("456.0.0.24.78"), or null when up to date. */
     static String pendingVersion() {
         return isUpdatePending() ? normalize(Config.getLatestKnownRelease()) : null;
-    }
-
-    /** Open the "Update available" page for the pending release, from the settings. */
-    static void openPendingUpdate(Context context) {
-        if (context == null) return;
-        new Thread(new UpdateChecker(context, true), "FeurStagram-update-open").start();
     }
 
     /**
@@ -466,115 +356,6 @@ public final class UpdateChecker implements Runnable {
         }
     }
 
-    // --- "What's new" after an update -------------------------------------------
-
-    /**
-     * Show the release notes of the version that is running, once, the first time
-     * the app starts after it changed. A fresh install shows nothing — there is no
-     * "new" to report — it just records where it started from.
-     *
-     * Deliberately not gated on the automatic-update-check toggle: that toggle is
-     * about being nagged to update, not about being told what an update did.
-     */
-    public static void checkWhatsNew(final Context context) {
-        if (context == null || whatsNewChecked) return;
-        whatsNewChecked = true;
-        final String installed = realInstalledVersion(context);
-        if (installed == null) return;
-        String seen = Config.getLastSeenVersion();
-        if (seen == null) {
-            Config.setLastSeenVersion(installed);
-            return;
-        }
-        if (seen.equals(installed)) return;
-        new Thread(() -> loadNotes(context, "v" + installed.replace('.', '-'), installed, true),
-                "feurstagram-whatsnew").start();
-    }
-
-    /**
-     * Fetch one release's notes by tag and show them.
-     *
-     * @param markSeen record the version afterwards so this only ever runs once.
-     *                 A missing release (a self-built APK, a version never
-     *                 published) counts as done; a network failure does not, so
-     *                 the next launch tries again.
-     */
-    private static void loadNotes(Context context, String tag, String version, boolean markSeen) {
-        Handler ui = new Handler(Looper.getMainLooper());
-        try {
-            String json = fetch(RELEASE_BY_TAG + tag);
-            final String notes = extractReleaseBody(json);
-            if (notes != null) {
-                ui.post(() -> showWhatsNew(context, version, notes));
-            }
-            if (markSeen) Config.setLastSeenVersion(version);
-        } catch (java.io.FileNotFoundException missing) {
-            // No release published under that tag: nothing to show, ever.
-            if (markSeen) Config.setLastSeenVersion(version);
-        } catch (Throwable t) {
-            // Offline or rate-limited: leave it for the next launch.
-        }
-    }
-
-    /** Development hook: show the latest release's notes on demand. */
-    static void showLatestNotes(final Context context) {
-        new Thread(() -> {
-            try {
-                String json = fetch(LATEST_API);
-                String tag = extractTagName(json);
-                String notes = extractReleaseBody(json);
-                if (notes == null) return;
-                new Handler(Looper.getMainLooper())
-                        .post(() -> showWhatsNew(context, tag == null ? "" : tag, notes));
-            } catch (Throwable ignored) {
-            }
-        }, "feurstagram-whatsnew-debug").start();
-    }
-
-    private static void showWhatsNew(Context context, String version, String notes) {
-        try {
-            Dialog dialog = new Dialog(context);
-            dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-
-            FrameLayout frame = Settings.cardFrame(context);
-            LinearLayout card = Settings.addCard(context, frame);
-
-            TextView title = new TextView(context);
-            title.setText("What's new");
-            Settings.titleLarge(title);
-            card.addView(title);
-
-            TextView subtitle = new TextView(context);
-            subtitle.setText("FeurStagram " + version);
-            Settings.body(subtitle);
-            subtitle.setPadding(0, Settings.dp(context, 4), 0, 0);
-            card.addView(subtitle);
-
-            ScrollView scroll = new ScrollView(context);
-            scroll.setVerticalScrollBarEnabled(false);
-            scroll.setVerticalFadingEdgeEnabled(true);
-            scroll.setFadingEdgeLength(Settings.dp(context, 24));
-            LinearLayout body = new LinearLayout(context);
-            body.setOrientation(LinearLayout.VERTICAL);
-            renderNotes(context, body, notes);
-            scroll.addView(body);
-            card.addView(scroll, marginParams(context, ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT, 8));
-            Settings.boundToFrame(frame, card, scroll);
-
-            Button done = Settings.makeButton(context, "Got it", Settings.PRIMARY, Settings.ON_PRIMARY, true);
-            done.setOnClickListener(v -> dialog.dismiss());
-            card.addView(done, marginParams(context, ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT, 20));
-
-            dialog.setContentView(frame);
-            dialog.setCanceledOnTouchOutside(true);
-            Settings.styleWindow(dialog, 0, 0.6f);
-            dialog.show();
-        } catch (Throwable ignored) {
-        }
-    }
-
     // --- "Update available" page ----------------------------------------------
 
     private static void showPrompt(Context context, Release release, String installed) {
@@ -586,10 +367,8 @@ public final class UpdateChecker implements Runnable {
                     "FeurStagram " + release.tag + "  ·  you have " + installed);
 
             final Dialog dialog = Settings.newPageDialog(context, page.root);
-            final boolean[] accepted = {false};
             dialog.setOnDismissListener(d -> {
                 if (availablePrompt.get() == dialog) availablePrompt.clear();
-                if (!accepted[0]) dismissedWithoutUpdating(release);
             });
 
             if (release.notes != null) {
@@ -619,7 +398,7 @@ public final class UpdateChecker implements Runnable {
 
             Button update = Settings.makeButton(context,
                     canInstall ? "Update" : "Release page", Settings.PRIMARY, Settings.ON_PRIMARY, true);
-            update.setOnClickListener(v -> proceed(context, release, dialog, accepted));
+            update.setOnClickListener(v -> proceed(context, release, dialog));
             page.addAction(update);
 
             dialog.show();
@@ -628,83 +407,8 @@ public final class UpdateChecker implements Runnable {
         }
     }
 
-    /**
-     * The reminder for a release whose page was closed without updating: a centred
-     * card with the version, the release's notes and the same Update action.
-     */
-    private static void showReminder(Context context, Release release, String installed) {
-        try {
-            Dialog existing = availablePrompt.get();
-            if (updateInFlight || (existing != null && existing.isShowing())) return;
-            final Dialog dialog = new Dialog(context);
-            dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-            final boolean[] accepted = {false};
-            dialog.setOnDismissListener(d -> {
-                if (availablePrompt.get() == dialog) availablePrompt.clear();
-            });
-
-            FrameLayout frame = Settings.cardFrame(context);
-            LinearLayout card = Settings.addCard(context, frame);
-
-            TextView title = new TextView(context);
-            title.setText("Update available");
-            Settings.titleLarge(title);
-            card.addView(title);
-
-            TextView subtitle = new TextView(context);
-            subtitle.setText("FeurStagram " + release.tag + "  ·  you have " + installed);
-            Settings.body(subtitle);
-            subtitle.setPadding(0, Settings.dp(context, 4), 0, 0);
-            card.addView(subtitle);
-
-            // The release's notes, scrollable and the one part allowed to shrink, so
-            // the buttons stay on screen however long the notes are.
-            if (release.notes != null) {
-                ScrollView scroll = new ScrollView(context);
-                scroll.setVerticalScrollBarEnabled(false);
-                scroll.setVerticalFadingEdgeEnabled(true);
-                scroll.setFadingEdgeLength(Settings.dp(context, 24));
-                LinearLayout notes = new LinearLayout(context);
-                notes.setOrientation(LinearLayout.VERTICAL);
-                renderNotes(context, notes, release.notes);
-                scroll.addView(notes);
-                card.addView(scroll, marginParams(context, ViewGroup.LayoutParams.MATCH_PARENT,
-                        ViewGroup.LayoutParams.WRAP_CONTENT, 8));
-                Settings.boundToFrame(frame, card, scroll);
-            }
-
-            LinearLayout buttons = new LinearLayout(context);
-            buttons.setOrientation(LinearLayout.HORIZONTAL);
-            card.addView(buttons, marginParams(context, ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT, 24));
-
-            Button later = Settings.makeButton(context, "Later", 0, Settings.ON_SURFACE, false);
-            later.setBackground(Settings.outlined(context, Settings.OUTLINE_VARIANT));
-            later.setOnClickListener(v -> dialog.dismiss());
-            buttons.addView(later, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-
-            buttons.addView(new View(context), new LinearLayout.LayoutParams(Settings.dp(context, 8), 1));
-
-            Button update = Settings.makeButton(context,
-                    release.apkUrl != null ? "Update" : "Release page", Settings.PRIMARY, Settings.ON_PRIMARY, true);
-            update.setOnClickListener(v -> proceed(context, release, dialog, accepted));
-            buttons.addView(update, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-
-            dialog.setContentView(frame);
-            dialog.setCanceledOnTouchOutside(true);
-            Settings.styleWindow(dialog, 0, 0.6f);
-            dialog.show();
-            availablePrompt = new WeakReference<>(dialog);
-            // Count the next REMINDER_EVERY launches from this one.
-            Config.setLaunchesSinceUpdateReminder(0);
-        } catch (Throwable ignored) {
-        }
-    }
-
-    /** The Update action of the page and of the reminder card. */
-    private static void proceed(Context context, Release release, Dialog dialog, boolean[] accepted) {
+    private static void proceed(Context context, Release release, Dialog dialog) {
         if (release.apkUrl == null) {
-            accepted[0] = true;
             dialog.dismiss();
             openReleasePage(context);
             return;
@@ -719,17 +423,8 @@ public final class UpdateChecker implements Runnable {
                     Toast.LENGTH_LONG).show();
             return;
         }
-        accepted[0] = true;
         dialog.dismiss();
         Updater.start(context, release);
-    }
-
-    /** From now on this release is announced by the reminder card. */
-    private static void dismissedWithoutUpdating(Release release) {
-        if (!release.tag.equals(Config.getDismissedUpdate())) {
-            Config.setDismissedUpdate(release.tag);
-            Config.setLaunchesSinceUpdateReminder(0);
-        }
     }
 
     private static LinearLayout.LayoutParams marginParams(Context context, int width, int height, int topDp) {

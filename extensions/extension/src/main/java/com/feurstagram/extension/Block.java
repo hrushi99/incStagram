@@ -88,7 +88,7 @@ public final class Block {
     };
 
     /**
-     * Analytics sinks, cancelled while "Block telemetry" is on (the default). Only
+     * Analytics sinks, always cancelled. Only
      * the batches of client events and the ad-measurement script: login, two-factor,
      * integrity and security checks, configuration and every content request keep
      * going, and read receipts and story views are left to ghost mode.
@@ -119,8 +119,8 @@ public final class Block {
     public static void onRequest(URI uri) throws IOException {
         if (uri == null) return;
         String path = uri.getPath();
-        boolean telemetry = Config.isTelemetryBlocked() && isTelemetry(path);
-        // Story views belong to ghost mode, never to the telemetry switch.
+        boolean telemetry = isTelemetry(path);
+        // Story views belong to ghost mode, never to telemetry blocking.
         boolean storySeen = !telemetry && Ghost.isStorySeen(uri) && Ghost.hideStoryViews();
         boolean comments = Comments.isCommentList(path) && Config.isCommentsBlocked();
         if (DebugBridge.isNetworkTraceEnabled()) {

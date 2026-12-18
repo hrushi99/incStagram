@@ -173,17 +173,10 @@ public final class Config {
      * ranked feed away for people who keep the feed itself — issue #150.
      */
     public static boolean isLockable(String key) {
-        if (key == null || UNLOCKED_KEYS.contains(key)) return false;
+        if (key == null) return false;
         return key.startsWith("block_") || key.startsWith("nav_show_")
                 || "limit_following_feed".equals(key);
     }
-
-    /**
-     * block_* keys the permanent lock leaves alone: privacy choices, not
-     * distractions, so they stay reversible.
-     */
-    private static final java.util.Set<String> UNLOCKED_KEYS = new java.util.HashSet<>(
-            java.util.Arrays.asList("block_telemetry"));
 
     /**
      * Whether this value leaves the surface hidden. The two families store
@@ -207,9 +200,6 @@ public final class Config {
     }
 
     /** Whether to check GitHub for a newer release on launch. On by default. */
-    public static boolean isAutoUpdateEnabled() {
-        return getBlocked("auto_update", true);
-    }
 
     /**
      * Whether Instagram's window is pinned to SDR (COLOR_MODE_DEFAULT) instead of
@@ -249,14 +239,6 @@ public final class Config {
     public static boolean isAdsBlocked()       { return effective("block_ads"); }
     /** Comment buttons, counts and lists ({@link Comments}). Off by default. */
     public static boolean isCommentsBlocked()  { return effective("block_comments"); }
-
-    /**
-     * Whether Instagram's analytics uploads are cancelled ({@link Block#onRequest}).
-     * On by default, for new installs and for updates alike (the key was never
-     * stored before). Not a surface: the permanent lock never freezes it, so it can
-     * always be turned back off.
-     */
-    public static boolean isTelemetryBlocked() { return getBlocked("block_telemetry", true); }
 
     /**
      * Whether the notifications ("heart") button in the feed header is hidden.
@@ -482,14 +464,14 @@ public final class Config {
      */
     public static String getLatestKnownRelease() {
         SharedPreferences prefs = prefs();
-        return prefs == null ? null : prefs.getString("latest_known_release", null);
+        return prefs == null ? null : prefs.getString("incstagram_latest_known_release", null);
     }
 
     public static void setLatestKnownRelease(String tag) {
         SharedPreferences prefs = prefs();
         if (prefs == null) return;
-        if (tag == null) prefs.edit().remove("latest_known_release").apply();
-        else prefs.edit().putString("latest_known_release", tag).apply();
+        if (tag == null) prefs.edit().remove("incstagram_latest_known_release").apply();
+        else prefs.edit().putString("incstagram_latest_known_release", tag).apply();
     }
 
     /**
@@ -518,21 +500,6 @@ public final class Config {
         SharedPreferences prefs = prefs();
         if (prefs == null) return;
         prefs.edit().putInt("update_reminder_launches", launches).apply();
-    }
-
-    /**
-     * Whether the page announcing the new official account has been closed with one
-     * of its buttons. Until then it comes back on every launch.
-     */
-    public static boolean isNewAccountPageDone() {
-        return getBlocked("new_account_page_done", false);
-    }
-
-    public static void setNewAccountPageDone() {
-        SharedPreferences prefs = prefs();
-        // Committed before the follow button opens the deep link, which may
-        // immediately stop this activity.
-        if (prefs != null) prefs.edit().putBoolean("new_account_page_done", true).commit();
     }
 
     public static void setNeedsRestart() { sNeedsRestart = true; }

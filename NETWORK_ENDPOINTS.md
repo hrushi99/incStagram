@@ -1,6 +1,6 @@
 # Network endpoint inventory
 
-Static review of commit `c32a4a8`. The checkout contains patches and an Android extension. The supplied Instagram APK, server responses, redirects and dependency resolvers determine additional destinations at runtime. The entries below identify source-visible requests, route matchers, and references. No traffic capture was performed.
+Static review of commit `c32a4a8`. The checkout contains patches and an Android extension. The supplied Instagram APK, server responses, redirects and dependency resolvers determine additional destinations at runtime. The entries below identify source-visible requests, route matchers, and references. The [phone traffic audit](#phone-traffic-audit) records later observations from the installed app.
 
 **How to read “Needed?”** This rates use by the installed Android app. **Feature only** identifies the behavior that depends on the route. **No** means optional for ordinary Instagram use or outside the installed app. **Unknown** means the checkout cannot establish necessity. The stock APK and server-side fallbacks were not tested. A path used to filter a successful response is insufficient evidence that blocking the request itself is safe.
 
@@ -187,3 +187,16 @@ The Android settings no longer include GitHub Sponsors, Buy Me a Coffee, or the 
 | `https://www.gnu.org/licenses/` | [LICENSE:648](LICENSE#L648) | No (website, tooling or reference material) |
 | `https://www.gnu.org/licenses/gpl-3.0.html` | [index.html:61](docs/fr/index.html#L61), [index.html:61](docs/fr/instagram-sans-reels/index.html#L61), [index.html:43](docs/fr/presse/index.html#L43), [index.html:61](docs/index.html#L61), [index.html:61](docs/instagram-without-reels/index.html#L61), [index.html:42](docs/press/index.html#L42) | No (website, tooling or reference material) |
 | `https://www.gnu.org/licenses/why-not-lgpl.html` | [LICENSE:674](LICENSE#L674) | No (website, tooling or reference material) |
+
+## Phone traffic audit
+
+PCAPdroid captured connection metadata on 23 December 2026 (phone time, UTC+05:30). Totals below use records attributed to `com.instagram.android.stillframe`. The captures show hostnames when available, byte counts and timing. Encrypted request paths, payloads and button taps are outside their scope.
+
+| Session | Findings |
+| --- | --- |
+| Normal use, 18:49:54–18:50:31 | 26 records, including DNS. The app sent 415,749 bytes and received 13,167,202 bytes. Named connections went to `edge-mqtt.facebook.com`, `i.instagram.com` and `external.fbom19-4.fna.fbcdn.net`. Twenty QUIC connections had no hostname. No GitHub hostname appeared. |
+| Update check, first app record at 18:52:45 | 23 app records. DNS for `api.github.com` at 18:53:03.011 preceded an HTTPS connection to that host at 18:53:03.081 (1,297 bytes sent, 4,971 received). This fits a release metadata check. The exact tap time was unavailable. No APK-sized transfer appeared. |
+
+The second capture associated `116.119.93.161` with `instagram.fbom19-4.fna.fbcdn.net` and `116.119.93.100` with `instagram.fbom71-1.fna.fbcdn.net`. Both addresses also appeared in the baseline.
+
+**Decision: leave `116.119.93.33` unblocked.** Two baseline QUIC connections to port 443 sent 71,799 bytes and received 6,548,399 bytes. APNIC lists Bharti Telesonic Infrastructure for the address range. Bharti Airtel (AS9498) announces the covering route. Public reverse DNS returned no hostname. An Instagram media cache is plausible, but neither capture identified the service at this exact IP. Blocking it could interrupt media delivery. [APNIC registration](https://rdap.apnic.net/ip/116.119.93.33) · [Routing record](https://stat.ripe.net/data/network-info/data.json?resource=116.119.93.33)

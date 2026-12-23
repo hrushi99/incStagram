@@ -5,7 +5,7 @@ These changes cannot be applied from the repository files alone. Apply them manu
 ## About
 
 - Description: `Instagram without Reels, feed or ads: an open-source, updatable Instagram app for Android that keeps DMs and stories.`
-- Website: `https://jean-voila.github.io/FeurStagram/`
+- Website: `https://hrushi99.github.io/incStagram/`
 
 ## Topics
 

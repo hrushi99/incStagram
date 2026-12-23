@@ -1,10 +1,10 @@
-group = "com.feurstagram"
+group = "com.stillframe"
 
 patches {
     about {
-        name = "Feurstagram Patches"
+        name = "stillframe Patches"
         description = "Distraction-free Instagram: blocks the feed, stories, explore, reels, ads and suggestions, with a runtime toggle and an optional permanent lock."
-        source = "git@github.com:jeanherail/Feurstagram.git"
+        source = "git@github.com:jeanherail/stillframe.git"
         author = "Jean Herail"
         contact = "na"
         website = "na"

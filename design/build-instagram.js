@@ -2,11 +2,11 @@
 //
 //   /Applications/Sketch.app/Contents/MacOS/sketchtool run-script \
 //     'eval(String(NSString.stringWithContentsOfFile_encoding_error(context.repository + "/design/build-instagram.js", 4, null)))' \
-//     --context='{"repository":"/path/to/FeurStagram","output":"/path/to/exports"}' --without-activating=YES
+//     --context='{"repository":"/path/to/stillframe","output":"/path/to/exports"}' --without-activating=YES
 //
-// Rebuilds design/sketch/feurstagram-instagram.sketch: the same six panels as stories
+// Rebuilds design/sketch/stillframe-instagram.sketch: the same six panels as stories
 // (1080 x 1920) and carousel posts (1080 x 1350), laid out like Messenfeur's and Spotifeur's,
-// in FeurStagram's monochrome identity and Google Sans Flex, plus a last story with the name
+// in stillframe's monochrome identity and Google Sans Flex, plus a last story with the name
 // and an empty band above Instagram's bottom bar for a link sticker. Plain descriptions and
 // screenshots from design/screens/; no numbering. context.output (outside the repository)
 // optionally receives the PNGs, in Story/ and Carrousel/.
@@ -96,7 +96,7 @@ function phone(parent, label, file, x, y, screenWidth) {
 function logo(parent, x, y, size) { return symbol(parent, 'Logo', x, y, size, C.paper, false); }
 
 const panels = [
-  {name: 'intro', title: 'FeurStagram', body: 'A patched Instagram for Android, without the feed, Reels, Explore or ads.',
+  {name: 'intro', title: 'stillframe', body: 'A patched Instagram for Android, without the feed, Reels, Explore or ads.',
     kept: 'Messages · Stories · Search · Profiles · Notifications', files: ['home', 'settings']},
   {name: 'blocked', title: 'Blocked surfaces', body: 'Home feed, Explore, Reels, stories, Instants, notes, ads, suggested accounts and comments can each be hidden.',
     files: ['blocked']},
@@ -107,7 +107,7 @@ const panels = [
   {name: 'privacy', title: 'Privacy', body: 'Instagram’s usage analytics are blocked. Ghost mode hides read receipts, the typing indicator and story views.',
     files: ['privacy']},
   {name: 'availability', title: 'Free and open source', body: 'Android, on GitHub. The classic APK replaces Instagram; the clone APK installs next to it. Licensed under the GPL-3.0.',
-    link: 'github.com/jean-voila/FeurStagram', files: []},
+    link: 'github.com/hrushi99/incStagram', files: []},
 ];
 
 function socialPanel(page, panel, i, story, x) {
@@ -124,7 +124,7 @@ function socialPanel(page, panel, i, story, x) {
     y += story ? 140 : 122;
   } else {
     logo(b, margin, y, 56);
-    text(b, 'Brand', 'FeurStagram', margin + 72, y + 8, 32, C.paper, 750);
+    text(b, 'Brand', 'stillframe', margin + 72, y + 8, 32, C.paper, 750);
     y += story ? 110 : 92;
     text(b, 'Title', panel.title, margin - 2, y, story ? 76 : 64, C.paper, 700, w - 2 * margin);
     y += story ? 104 : 88;
@@ -166,12 +166,12 @@ panels.forEach((panel, i) => {
 const last = board(storyPage, String(panels.length + 1).padStart(2, '0') + '-download', 1080, 1920, panels.length * 1180);
 backgroundShapes(last, 1080, 1920, false);
 logo(last, (1080 - 150) / 2, 300, 150);
-text(last, 'Name', 'FeurStagram', 0, 486, 104, C.paper, 780, 1080, 'center');
+text(last, 'Name', 'stillframe', 0, 486, 104, C.paper, 780, 1080, 'center');
 const accent = rectangle(last, 'Accent', 880, 258, 120, 38, 19, C.paper);
 accent.transform.rotation = -20;
 
 coscript.setShouldKeepAround(true);
-doc.save(NSURL.fileURLWithPath(root + '/design/sketch/feurstagram-instagram.sketch'), error => {
+doc.save(NSURL.fileURLWithPath(root + '/design/sketch/stillframe-instagram.sketch'), error => {
   if (error) console.log('ERROR ' + error);
   if (context.output) [[storyPage, '/Story'], [postPage, '/Carrousel']].forEach(([page, folder]) =>
     page.layers.forEach(b => sketch.export(b, {output: context.output + folder, formats: 'png', scales: '1', overwriting: true})));

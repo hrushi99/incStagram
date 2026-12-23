@@ -1,8 +1,8 @@
 <div align="center">
-  <h1><img src="docs/assets/brand/readme-banner.png" alt="FeurStagram" width="1280" height="368"></h1>
+  <h1><img src="docs/assets/brand/readme-banner.png" alt="stillframe" width="1280" height="368"></h1>
   <p><strong>Instagram without Reels, feed, Explore or ads.</strong></p>
   <p>
-    FeurStagram is <a href="https://jean-voila.github.io/FeurStagram/instagram-without-reels/">Instagram without Reels</a>:
+    stillframe is <a href="https://hrushi99.github.io/incStagram/instagram-without-reels/">Instagram without Reels</a>:
     an open-source patch for the official Android app that removes the feed,
     Reels, Explore and ads, while keeping DMs, stories, search,
     notifications and profiles.
@@ -10,10 +10,10 @@
 </div>
 
 <p align="center">
-  <a href="https://github.com/jean-voila/FeurStagram/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/jean-voila/FeurStagram?style=flat-square&label=release&color=10a37f"></a>
-  <a href="https://github.com/jean-voila/FeurStagram/releases/latest"><img alt="Download APK, total downloads" src="https://img.shields.io/github/downloads/jean-voila/FeurStagram/total?style=flat-square&label=Download%20APK&color=10a37f"></a>
-  <a href="https://github.com/jean-voila/FeurStagram/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/jean-voila/FeurStagram?style=flat-square&color=10a37f"></a>
-  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/jean-voila/FeurStagram?style=flat-square&color=6b7280"></a>
+  <a href="https://github.com/hrushi99/incStagram/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/hrushi99/incStagram?style=flat-square&label=release&color=10a37f"></a>
+  <a href="https://github.com/hrushi99/incStagram/releases/latest"><img alt="Download APK, total downloads" src="https://img.shields.io/github/downloads/hrushi99/incStagram/total?style=flat-square&label=Download%20APK&color=10a37f"></a>
+  <a href="https://github.com/hrushi99/incStagram/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/hrushi99/incStagram?style=flat-square&color=10a37f"></a>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/hrushi99/incStagram?style=flat-square&color=6b7280"></a>
   <a href="https://discord.gg/Z9QvMw8s76"><img alt="Discord" src="https://img.shields.io/badge/discord-community-5865F2?style=flat-square&logo=discord&logoColor=white"></a>
   <a href="https://www.instagram.com/feurapps/"><img alt="Instagram updates" src="https://img.shields.io/badge/instagram-updates-E4405F?style=flat-square&logo=instagram&logoColor=white"></a>
 </p>
@@ -24,7 +24,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/jean-voila/FeurStagram/releases/latest"><strong>Download APK</strong></a>
+  <a href="https://github.com/hrushi99/incStagram/releases/latest"><strong>Download APK</strong></a>
   ·
   <a href="docs/INSTALL.md">Install</a>
   ·
@@ -38,10 +38,10 @@
   ·
   <a href="https://buymeacoffee.com/jean_voila">Buy me a coffee</a>
   ·
-  <a href="https://github.com/jean-voila/FeurStagram/issues">Issues</a>
+  <a href="https://github.com/hrushi99/incStagram/issues">Issues</a>
 </p>
 
-<p align="center">Starring the repository helps other people find FeurStagram.</p>
+<p align="center">Starring the repository helps other people find stillframe.</p>
 
 ## What it keeps and blocks
 
@@ -55,11 +55,11 @@
 ## Preview
 
 <p align="center">
-  <a href="docs/assets/brand/screenshots.png"><img src="docs/assets/brand/screenshots.png" alt="FeurStagram home, Quoicouview with stories and messages, blocked surfaces, and navigation settings" width="960"></a>
+  <a href="docs/assets/brand/screenshots.png"><img src="docs/assets/brand/screenshots.png" alt="stillframe home, Quoicouview with stories and messages, blocked surfaces, and navigation settings" width="960"></a>
 </p>
 
 <p align="center">
-  <a href="docs/assets/brand/settings-screenshots.png"><img src="docs/assets/brand/settings-screenshots.png" alt="FeurStagram settings, Unlock timer session and allowance options, and Ghost mode controls" width="960"></a>
+  <a href="docs/assets/brand/settings-screenshots.png"><img src="docs/assets/brand/settings-screenshots.png" alt="stillframe settings, Unlock timer session and allowance options, and Ghost mode controls" width="960"></a>
 </p>
 
 ## Installation
@@ -73,17 +73,17 @@ The [installation guide](docs/INSTALL.md) explains the difference between the cl
 
 ## Is it safe?
 
-FeurStagram does not collect, proxy, store, or transmit your credentials.
+stillframe does not collect, proxy, store, or transmit your credentials.
 
 It patches the official Instagram Android app to remove distracting features. The patches are open source and documented, so you can inspect what is changed.
 
 For maximum trust, you can build the APK yourself instead of downloading a prebuilt release.
 
-That said, FeurStagram is an unofficial project and is not affiliated with Instagram or Meta. It is a modified APK installed outside the Play Store, so Android may show installation warnings. Using a modified client may violate Instagram's terms of service. Use it at your own risk.
+That said, stillframe is an unofficial project and is not affiliated with Instagram or Meta. It is a modified APK installed outside the Play Store, so Android may show installation warnings. Using a modified client may violate Instagram's terms of service. Use it at your own risk.
 
-## What FeurStagram does NOT do
+## What stillframe does NOT do
 
-FeurStagram does not:
+stillframe does not:
 
 - bypass Instagram login;
 - collect your password or session tokens;
@@ -93,15 +93,15 @@ FeurStagram does not:
 - sell or transmit user data;
 - claim affiliation with Instagram or Meta.
 
-## Why FeurStagram?
+## Why stillframe?
 
-Unlike WebView-based alternatives, FeurStagram patches the real Android Instagram app.
+Unlike WebView-based alternatives, stillframe patches the real Android Instagram app.
 
 Unlike accessibility-service blockers, it does not simply react to the interface after it loads.
 
 Unlike closed-source Instagram mods, every patch is public and auditable.
 
-FeurStagram is built for people who want to keep Instagram's useful social features without the addictive parts.
+stillframe is built for people who want to keep Instagram's useful social features without the addictive parts.
 
 I built this project for myself as an alternative to DFInstagram which hasn't been maintained for a long time and was difficult to update. I'm sharing it so others can do the same for themselves.
 
@@ -123,8 +123,8 @@ I built this project for myself as an alternative to DFInstagram which hasn't be
 
 Open **Settings → Updates → Check for updates** to check releases from **hrushi99/incStagram**. Tap **Update** to download a compatible APK. Android asks you to confirm installation.
 
-Upstream also posts a story on **the official FeurStagram** account every time there
-is an update. The previous account, @feurstagram_off, was banned by Instagram on
+Upstream also posts a story on **the official stillframe** account every time there
+is an update. The previous account, @stillframe_off, was banned by Instagram on
 December 4, 2026. The official account is now **@feurapps**:
 
 - https://www.instagram.com/feurapps/
@@ -139,14 +139,14 @@ Join the Discord server to get support, follow updates, and discuss development:
 
 ## Contact
 
-Official email: **[feurstagram@gmail.com](mailto:feurstagram@gmail.com)**. Journalists can find facts, screenshots and logos in the [press kit](https://jean-voila.github.io/FeurStagram/press/).
+[Contact the project on GitHub](https://github.com/hrushi99/incStagram/issues). Journalists can find facts, screenshots and logos in the [press kit](https://hrushi99.github.io/incStagram/press/).
 
 ## What Gets Disabled
 
-All content blocks are **individual runtime toggles** — tap the FeurStagram
+All content blocks are **individual runtime toggles** — tap the stillframe
 icon at the top of your profile, next to the menu (or long-press the Home tab,
 the first icon of the bar if you hid Home, Messages in Quoicouview mode; on
-tablets, the same icons in the side rail) to open the FeurStagram settings page and check/uncheck what you
+tablets, the same icons in the side rail) to open the stillframe settings page and check/uncheck what you
 want blocked. A single APK covers every
 combination.
 
@@ -183,8 +183,8 @@ of just the accounts you follow, with the recommended/ranked posts dropped.
 
 ## Settings Page
 
-**Tap the FeurStagram icon** (the diamond at the top of your own profile, just
-left of the ☰ menu). A red dot on it means a new FeurStagram release is out; the
+**Tap the stillframe icon** (the diamond at the top of your own profile, just
+left of the ☰ menu). A red dot on it means a new stillframe release is out; the
 settings then open on an "Update available" row. The former gesture still works:
 long-press the Home tab (or, if you hid the Home icon, the first icon left on
 the bar). A full-screen, scrollable settings page opens — Material 3
@@ -271,7 +271,7 @@ block on), but you cannot turn a block back off without reinstalling. It also
 freezes **Following feed only** once it is on, so the ranked feed cannot come back.
 
 The freeze is captured per settings session, not the instant you flip a
-switch. When you open the settings page, FeurStagram snapshots which surfaces
+switch. When you open the settings page, stillframe snapshots which surfaces
 are currently blocked; only those stay frozen. A surface you turn on by
 mistake during a session can still be turned back off **until you tap Done** —
 Done clears the cache and restarts, which bakes the new state in as the next
@@ -280,7 +280,7 @@ within the same session instead of forcing a reinstall.
 
 ## How it works
 
-FeurStagram is a set of [Morphe](https://morphe.software) patches applied to the
+stillframe is a set of [Morphe](https://morphe.software) patches applied to the
 official Instagram APK. Each patch finds its place in Instagram's code by
 fingerprint and calls a small Java extension shipped inside the APK, which decides
 what to hide. Blocked surfaces are filtered out of Instagram's responses; no request
@@ -291,13 +291,13 @@ path, are in [How it works](docs/HOW_IT_WORKS.md).
 
 Bug reports, device tests, documentation fixes and patches for new Instagram
 versions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md), then look at the
-[open issues](https://github.com/jean-voila/FeurStagram/issues) or the
-[good first issues](https://github.com/jean-voila/FeurStagram/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
+[open issues](https://github.com/hrushi99/incStagram/issues) or the
+[good first issues](https://github.com/hrushi99/incStagram/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
 
 ## Star history
 
-<a href="https://star-history.com/#jean-voila/FeurStagram&Date">
-  <img src="https://api.star-history.com/svg?repos=jean-voila/FeurStagram&type=Date" alt="FeurStagram star history" width="640">
+<a href="https://star-history.com/#hrushi99/incStagram&Date">
+  <img src="https://api.star-history.com/svg?repos=hrushi99/incStagram&type=Date" alt="stillframe star history" width="640">
 </a>
 
 ## License
@@ -306,5 +306,5 @@ This project is released under the GNU General Public License v3.0. See [LICENSE
 
 Built with the [Morphe](https://morphe.software) patcher and adapts Instagram
 patch ideas from [Piko](https://github.com/crimera/piko), both GPLv3. See
-[NOTICE](NOTICE) for attribution. FeurStagram is an independent project, not
+[NOTICE](NOTICE) for attribution. stillframe is an independent project, not
 affiliated with or endorsed by Morphe or Piko.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publish the FeurStagram identity from the portable SVG artboards."""
+"""Publish the stillframe identity from the portable SVG artboards."""
 
 import argparse
 from io import BytesIO
@@ -25,11 +25,11 @@ from resvg_py import svg_to_bytes
 DESIGN = Path(__file__).resolve().parent
 ROOT = DESIGN.parent
 SVG = DESIGN / "svg"
-SKETCH = DESIGN / "sketch/FeurStagram.sketch"
+SKETCH = DESIGN / "sketch/stillframe.sketch"
 WEB = ROOT / "docs/assets/brand"
 CAPTURES = ROOT / "docs/assets/img"
 FONT = DESIGN / "fonts/GoogleSansFlex.ttf"
-APP_FONT = ROOT / "patches/src/main/resources/feurstagram/title.ttf"
+APP_FONT = ROOT / "patches/src/main/resources/stillframe/title.ttf"
 # Latin, Latin-1, Latin Extended-A and B, general punctuation, euro, trademark and arrows.
 LATIN = [*range(0x20, 0x7F), *range(0xA0, 0x250), *range(0x2000, 0x2070), 0x20AC, 0x2122, 0x2190, 0x2192]
 SCREENSHOT_BOARDS = {
@@ -216,10 +216,10 @@ def android_archive(vectors, colors):
 
 def press_archive(vectors, screenshots):
     files = {
-        f"logos/svg/feurstagram-{variant}.svg": vectors[variant] for variant in VARIANTS
+        f"logos/svg/stillframe-{variant}.svg": vectors[variant] for variant in VARIANTS
     }
     files.update({
-        f"logos/png/feurstagram-{variant}.png": render(vectors[variant], 1200)
+        f"logos/png/stillframe-{variant}.png": render(vectors[variant], 1200)
         for variant in VARIANTS
     })
     files["presentation/open-graph.png"] = render(vectors["open-graph"])
@@ -306,7 +306,7 @@ def outputs(vectors, colors):
         WEB / "favicon.ico": favicon_ico(vectors["favicon"]),
         WEB / "readme-banner.png": render(vectors["readme-banner"]),
         WEB / "open-graph.png": render(vectors["open-graph"]),
-        WEB / "feurstagram-press-kit.zip": press_archive(vectors, screenshots),
+        WEB / "stillframe-press-kit.zip": press_archive(vectors, screenshots),
         ROOT / "assets/social-preview.png": render(vectors["github-social"]),
         DESIGN / "android-launcher.zip": android_archive(vectors, colors),
     }
@@ -318,7 +318,7 @@ def main():
     parser.add_argument("--check", action="store_true", help="verify without writing any files")
     args = parser.parse_args()
     if args.from_sketch:
-        with TemporaryDirectory(prefix="feurstagram-sketch-") as directory:
+        with TemporaryDirectory(prefix="stillframe-sketch-") as directory:
             vectors = from_sketch(Path(directory))
     else:
         vectors = {name: (SVG / f"{name}.svg").read_bytes() for name in ARTBOARDS}

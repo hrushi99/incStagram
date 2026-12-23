@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Set the FeurStagram identity in Google Sans Flex, in the Sketch document.
+"""Set the stillframe identity in Google Sans Flex, in the Sketch document.
 
 Shapes the wordmark with HarfBuzz from design/fonts/GoogleSansFlex.ttf, then runs
 design/build-identity.js in Sketch, which redraws the wordmark component, lays
@@ -24,10 +24,10 @@ import uharfbuzz as hb
 
 DESIGN = Path(__file__).resolve().parent
 FONT = DESIGN / "fonts/GoogleSansFlex.ttf"
-SKETCH = DESIGN / "sketch/FeurStagram.sketch"
+SKETCH = DESIGN / "sketch/stillframe.sketch"
 SCRIPT = DESIGN / "build-identity.js"
 
-NAME = "FeurStagram"
+NAME = "stillframe"
 # The wordmark's setting: heavy, fully rounded, display optical size.
 AXES = {"wght": 780, "ROND": 100, "opsz": 144, "wdth": 100, "GRAD": 0, "slnt": 0}
 TRACKING = -0.02   # of the em, between every pair of letters
@@ -119,7 +119,7 @@ def main():
         print(json.dumps(data, indent=1))
         return
     sketchtool = os.environ.get("SKETCHTOOL", "/Applications/Sketch.app/Contents/MacOS/sketchtool")
-    with TemporaryDirectory(prefix="feurstagram-identity-") as directory:
+    with TemporaryDirectory(prefix="stillframe-identity-") as directory:
         outlines = Path(directory) / "wordmark.json"
         outlines.write_text(json.dumps(data))
         context = {"sketch": str(SKETCH), "wordmark": str(outlines), "font": str(FONT)}

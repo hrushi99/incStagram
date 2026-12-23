@@ -1,4 +1,4 @@
-# How FeurStagram works
+# How stillframe works
 
 This page is for contributors and for anyone who wants to check what the patches change.
 For installing and using the app, see the [README](../Readme.md) and the [installation guide](INSTALL.md).
@@ -11,7 +11,7 @@ logic lives in compiled extension classes that are merged into the app.
 
 ## Settings hook
 A fingerprint matches the main tab-bar binder and injects a watcher on it. The
-watcher adds a FeurStagram button to the header of the user's own profile (the
+watcher adds a stillframe button to the header of the user's own profile (the
 one with the "Create" button on its left), just before the menu button, and puts
 it back on any layout pass where Instagram rebuilt the header; it carries the red
 update dot. It also resolves the
@@ -57,7 +57,7 @@ launches that do not start on Home.
 
 ## Content response filtering
 Instagram sends requests through its own Tigon transport, with its own authentication,
-parameters, scheduling and retries. FeurStagram no longer throws a network error to
+parameters, scheduling and retries. stillframe no longer throws a network error to
 hide a surface. After a successful response arrives, an incremental JSON filter
 empties the root content lists for surfaces the user blocked, retaining metadata and
 security messages. Pagination flags for an emptied surface are disabled locally to
@@ -80,7 +80,7 @@ security checks, configuration, uploads, messages and every content request keep
 Instagram's native behaviour, and read receipts and story views are left to the
 ghost-mode options. Blocking applies independently of the **Ads** setting.
 
-FeurStagram adds no synthetic views, interactions, heartbeat requests or background
+stillframe adds no synthetic views, interactions, heartbeat requests or background
 polling. This does not establish why an account was restricted, and does not
 guarantee protection from restrictions.
 
@@ -104,9 +104,9 @@ hardcoded. Gated on the **Following feed only** toggle.
 
 ## Deep-link signature bypass
 Instagram checks that the running APK is signed by Meta before it follows a deep
-link into its own content. A re-signed FeurStagram build fails that check, so
+link into its own content. A re-signed stillframe build fails that check, so
 shared links (posts, reels, profiles) silently dropped to the home feed. A patch
-adds FeurStagram's own signing key to Instagram's two signing-certificate trust
+adds stillframe's own signing key to Instagram's two signing-certificate trust
 checks, so it treats the build as genuine and deep links resolve normally. Every
 other app keeps Instagram's answer: trusting every key made the Android share
 sheet look like a Meta app, which Instagram's "share externally" scope removes
@@ -159,7 +159,7 @@ Note: despite the name, `/feed/reels_tray` is the stories tray endpoint in Insta
 
 Content selection is restricted to Instagram hosts and uses `String.contains()` on the URI path. Instagram changes URL shapes over time; adjust the rules in `extensions/.../Block.java` if a block stops matching.
 
-## FeurStagram release revisions
+## stillframe release revisions
 
 A numeric suffix such as `v455-0-0-51-72-1` identifies a new patch release on the
 same Instagram base. `ReleaseVersion` maps that base to the revised updater identity;
@@ -170,10 +170,10 @@ release identity until explicitly revised.
 ## Project structure
 
 ```
-FeurStagram/
+stillframe/
 ├── build.sh                      # Build the bundle and apply it to an APK
 ├── patches/                      # Patches (Kotlin): where to inject, by fingerprint
-│   └── src/main/kotlin/com/feurstagram/patches/
+│   └── src/main/kotlin/com/stillframe/patches/
 │       ├── network/              # Response filtering + feed-item filter + following-feed
 │       ├── settings/             # Settings entry points (tab bar) + Back history
 │       ├── quoicouview/          # Stories tray as a row of the Direct inbox
@@ -182,7 +182,7 @@ FeurStagram/
 │       ├── debug/                # ADB settings bridge (dev only, --debug)
 │       └── clone/                # Side-by-side package/label rename
 └── extensions/                   # Runtime code (Java), compiled and merged in
-    └── .../com/feurstagram/extension/
+    └── .../com/stillframe/extension/
         ├── Block.java            # URI blocking rules + feed-item type filter
         ├── LimitFeed.java        # Following-feed header rewrite
         ├── Config.java           # SharedPreferences toggles + permanent lock
@@ -199,7 +199,7 @@ FeurStagram/
 
 ## Design
 
-FeurStagram's own screens follow Material 3 Expressive in a monochrome dark scheme —
+stillframe's own screens follow Material 3 Expressive in a monochrome dark scheme —
 white is the only accent, and everything is built in code because the mod has no
 resources of its own. The tokens, shapes, type scale, component rules and the
 window-inset requirements are written down in [DESIGN.md](DESIGN.md); read it
@@ -207,10 +207,10 @@ before changing or adding any UI.
 
 ## Debugging
 
-Blocked requests surface as `java.io.IOException: Blocked by FeurStagram` in
+Blocked requests surface as `java.io.IOException: Blocked by stillframe` in
 logcat:
 ```bash
-adb logcat | grep "Blocked by FeurStagram"
+adb logcat | grep "Blocked by stillframe"
 ```
 
 ## Updating for new Instagram versions

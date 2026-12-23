@@ -1,16 +1,16 @@
 # Privacy
 
-FeurStagram is designed to remove distracting and intrusive parts of Instagram.
+stillframe is designed to remove distracting and intrusive parts of Instagram.
 
 ## Data collection
 
-FeurStagram itself does not collect analytics, credentials, personal data, or usage data.
+stillframe itself does not collect analytics, credentials, personal data, or usage data.
 
 The GitHub Pages site does not load third-party analytics scripts.
 
 ## Credentials
 
-FeurStagram does not collect, store, proxy, or transmit Instagram usernames, passwords, or session tokens.
+stillframe does not collect, store, proxy, or transmit Instagram usernames, passwords, or session tokens.
 
 Authentication is handled by Instagram inside the app.
 
@@ -36,15 +36,15 @@ just to simulate viewing them. No synthetic views, interactions or periodic traf
 are generated. The optional Following-only feed still changes the pagination header
 when the feed is visible.
 
-FeurStagram's own code does not collect these data or route requests through a proxy.
+stillframe's own code does not collect these data or route requests through a proxy.
 See the README for the selected paths and filtering behavior. This behavior does not
 guarantee that Instagram will accept a modified client or prevent account
 restrictions.
 
 ## Third parties
 
-FeurStagram is not affiliated with Instagram, Meta, Facebook, or any third party.
+stillframe is not affiliated with Instagram, Meta, Facebook, or any third party.
 
 ## Recommendation
 
-If you do not want to trust a prebuilt APK, build FeurStagram yourself from source.
+If you do not want to trust a prebuilt APK, build stillframe yourself from source.

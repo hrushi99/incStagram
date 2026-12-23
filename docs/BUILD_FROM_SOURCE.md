@@ -1,6 +1,6 @@
 # Build from source
 
-This guide explains how to build FeurStagram yourself. Building from source lets
+This guide explains how to build stillframe yourself. Building from source lets
 you inspect the patches and avoid trusting a prebuilt APK.
 
 ## Requirements
@@ -20,8 +20,8 @@ you inspect the patches and avoid trusting a prebuilt APK.
 
 1. Clone the repository.
    ```sh
-   git clone https://github.com/jean-voila/FeurStagram.git
-   cd FeurStagram
+   git clone https://github.com/hrushi99/incStagram.git
+   cd incStagram
    ```
 
 2. Build and apply the patches to your Instagram APK.
@@ -36,27 +36,29 @@ you inspect the patches and avoid trusting a prebuilt APK.
 
 3. Install the signed result (if you did not pass `--install`).
    ```sh
-   adb install -r feurstagram.apk
+   adb install -r incstagram.apk
    ```
+
+For GitHub releases, upload the side-by-side build as `incstagram.apk`. If you also publish the standard build, upload it as `incstagram-standard.apk` so the updater selects the matching package.
 
 ## Development on a phone
 
-Build and install **FeurStagram Dev** with `--dev --install`.
+Build and install **stillframe Dev** with `--dev --install`.
 
 ```sh
 ./build.sh instagram.apk --dev --install
 ```
 
-`--dev` produces `feurstagram-dev.apk` with the package
-`com.instagram.android.feurstagram.dev` and its own app data and sign-in session.
+`--dev` produces `incstagram-dev.apk` with the package
+`com.instagram.android.stillframe.dev` and its own app data and sign-in session.
 Use a dedicated Instagram test account and keep the same signing key across
 builds so `adb install -r` preserves the session. Add `--debug` for the optional
 ADB debug bridge. Update the development app by rebuilding with `--dev`.
 
 ## Signing
 
-The bundle is signed during the build. Set `FEURSTAGRAM_KEYSTORE_PASS` (and
-optionally `FEURSTAGRAM_KEY_PASS`) to sign with `feurstagram.keystore`;
+The bundle is signed during the build. Set `STILLFRAME_KEYSTORE_PASS` (and
+optionally `STILLFRAME_KEY_PASS`) to sign with `stillframe.keystore`;
 otherwise a throwaway keystore is generated. Do not commit your keystore, and
 keep the same one to reinstall without losing app data.
 

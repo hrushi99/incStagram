@@ -1,6 +1,6 @@
-# Identité visuelle FeurStagram
+# Identité visuelle stillframe
 
-Le nom de marque s’écrit **FeurStagram**. Le symbole associe un carré arrondi plein et une lentille ouverte en réserve. Les bannières de marque contiennent le logo seul. Les textes utiles aux autres supports sont descriptifs.
+Le nom de marque s’écrit **stillframe**. Le symbole associe un carré arrondi plein et une lentille ouverte en réserve. Les bannières de marque contiennent le logo seul. Les textes utiles aux autres supports sont descriptifs.
 
 ## Palette
 
@@ -59,8 +59,8 @@ Les planches du README conservent les couleurs des captures, avec des coins de r
 
 ## Nommage
 
-Les familles de composants Sketch sont `Marque / …` et `Composition / …`. Les instances de composition référencent les deux symboles de base. Les styles partagés utilisent `Typographie / …` ou `Remplissage / …`. Les plans de travail exportés et leurs fichiers SVG utilisent des minuscules séparées par des tirets. Les logos de presse suivent `feurstagram-<variant>-<ton>.<format>`.
+Les familles de composants Sketch sont `Marque / …` et `Composition / …`. Les instances de composition référencent les deux symboles de base. Les styles partagés utilisent `Typographie / …` ou `Remplissage / …`. Les plans de travail exportés et leurs fichiers SVG utilisent des minuscules séparées par des tirets. Les logos de presse suivent `stillframe-<variant>-<ton>.<format>`.
 
 ## Press usage in English
 
-Use the ink artwork on light backgrounds and the paper artwork on dark backgrounds. Preserve the vector proportions and clear space. For small placements use the symbol alone. Write the name as **FeurStagram**. The presentation images are sized for repository and social sharing.
+Use the ink artwork on light backgrounds and the paper artwork on dark backgrounds. Preserve the vector proportions and clear space. For small placements use the symbol alone. Write the name as **stillframe**. The presentation images are sized for repository and social sharing.

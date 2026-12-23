@@ -1,10 +1,10 @@
-// Shared by every FeurStagram page: loads the release list once (cached for the
+// Shared by every stillframe page: loads the release list once (cached for the
 // session), fills in the total download count and points download buttons at the
 // latest APKs. Pages work without it: counts stay hidden, buttons keep their
 // "latest release" link.
 (function () {
-    var API = 'https://api.github.com/repos/jean-voila/FeurStagram/releases?per_page=100';
-    var CACHE_KEY = 'feurstagram-releases-v1';
+    var API = 'https://api.github.com/repos/hrushi99/incStagram/releases?per_page=100';
+    var CACHE_KEY = 'stillframe-releases-v1';
     var CACHE_MS = 10 * 60 * 1000;
 
     function readCache() {
@@ -60,7 +60,7 @@
         return { total: total, latest: latest };
     }
 
-    function isClone(name) { return /(^|[-_.])clone([-_.]|$)/i.test(name); }
+    function isClone(name) { return name === 'incstagram.apk' || /(^|[-_.])clone([-_.]|$)/i.test(name); }
     function isApk(name) { return /\.apkm?$/i.test(name); }
 
     function apply(summary) {
@@ -78,17 +78,17 @@
         document.querySelectorAll('[data-latest-tag]').forEach(function (el) { el.textContent = summary.latest.tag; });
     }
 
-    window.feurstagramReleases = loadReleases().then(function (releases) {
+    window.stillframeReleases = loadReleases().then(function (releases) {
         var summary = summarize(releases);
         apply(summary);
         return summary;
     });
-    window.feurstagramReleases.catch(function () { /* offline or rate-limited: leave the static fallbacks */ });
+    window.stillframeReleases.catch(function () { /* offline or rate-limited: leave the static fallbacks */ });
 
     // Star count next to the download total, on pages that have a slot for it.
     var starSlots = document.querySelectorAll('[data-stars]');
     if (starSlots.length) {
-        var STARS_KEY = 'feurstagram-stars-v1';
+        var STARS_KEY = 'stillframe-stars-v1';
         var showStars = function (count) {
             var lang = document.documentElement.lang || 'en';
             var formatted = new Intl.NumberFormat(lang).format(count);
@@ -103,7 +103,7 @@
         if (cachedStars !== null) {
             showStars(cachedStars);
         } else {
-            fetch('https://api.github.com/repos/jean-voila/FeurStagram', { headers: { Accept: 'application/vnd.github+json' } })
+            fetch('https://api.github.com/repos/hrushi99/incStagram', { headers: { Accept: 'application/vnd.github+json' } })
                 .then(function (response) {
                     if (!response.ok) throw new Error('GitHub API ' + response.status);
                     return response.json();

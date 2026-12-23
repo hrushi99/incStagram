@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to Feurstagram should be documented in this file.
+All notable changes to stillframe should be documented in this file.
 
 ## Unreleased
 
@@ -10,7 +10,7 @@ Nothing yet.
 
 ### Added
 
-- **Star button on the Support page.** *Support* gains a "Star FeurStagram on GitHub"
+- **Star button on the Support page.** *Support* gains a "Star stillframe on GitHub"
   button, below the two donation buttons, that opens the repository.
 
 - **Recurring permission prompts hidden** (#200, #205 by @nodiz). With *Instagram
@@ -57,7 +57,7 @@ Nothing yet.
   paths, project structure, debugging) moved to `docs/HOW_IT_WORKS.md`. The view
   counter badge is gone; a stars badge and a star-history chart are added.
 - **Brand spelling.** README, docs, issue templates and site pages write the name
-  FeurStagram, as the brand guidelines ask, and link to `jean-voila/FeurStagram`.
+  stillframe, as the brand guidelines ask, and link to `hrushi99/incStagram`.
 - **Site.** The home page shows the GitHub star count next to the download total
   (EN and FR). Its "Documented behaviour" card no longer says Instagram's telemetry
   stays enabled: it has been blocked by default since v456-0-0-53-78.
@@ -69,10 +69,10 @@ Nothing yet.
 ### Added
 
 - **New official account page.** The previous official Instagram account,
-  @feurstagram_off, was banned on December 4, 2026; the new one is @feurapps.
+  @stillframe_off, was banned on December 4, 2026; the new one is @feurapps.
   `NewAccountPage` replaces `FollowPrompt` (fresh installs only, linked to the banned
   account): a full-screen page opened at launch, after updates as well as fresh
-  installs, explaining what happened and that only Feurstagram's own account is
+  installs, explaining what happened and that only stillframe's own account is
   concerned. Back does nothing; it closes with "Close" or "Follow @feurapps", and
   comes back on every launch until one of them is pressed (`new_account_page_done`,
   committed before the deep link opens). "Follow" opens the profile in the app and
@@ -81,7 +81,7 @@ Nothing yet.
   (`official_account_follow_clicked`) see it too.
 - **Google Sans Flex in the app.** Page titles, card titles and the headings of the
   release notes use Google Sans Flex 600, fully rounded (`ROND 100`): a static Latin
-  instance (`patches/src/main/resources/feurstagram/title.ttf`, written by
+  instance (`patches/src/main/resources/stillframe/title.ttf`, written by
   `design/export.py`) that a hidden resource patch, required by the settings entry
   point, copies into the APK's assets. `Settings.titleTypeface` falls back to the
   system medium sans if the asset cannot be read.
@@ -97,7 +97,7 @@ Nothing yet.
   weights 300–900, optical size and roundness kept) instead of Inter, with rounded
   headings. Banners, Open Graph and GitHub previews, the press kit and the brand
   guidelines are regenerated. The palette stays monochrome.
-- **Instagram posts.** `design/build-instagram.js` builds `design/sketch/feurstagram-instagram.sketch`:
+- **Instagram posts.** `design/build-instagram.js` builds `design/sketch/stillframe-instagram.sketch`:
   six panels as stories and carousel posts, plus a link story, from the settings
   screenshots in `design/screens/`. `design/embed-font.py` embeds Google Sans Flex in it.
 - **Home page** laid out like Messenfeur's: centred hero, pill buttons, rounded cards and
@@ -169,7 +169,7 @@ Nothing yet.
 
 ### Fixed
 
-- **"Feurstagram settings unavailable here".** The settings dialog was built on whatever context
+- **"stillframe settings unavailable here".** The settings dialog was built on whatever context
   the tapped view held; views Instagram pre-inflates, or keeps across an Activity re-creation,
   are not on a live Activity, so `dialog.show()` threw BadTokenException. `Activities` finds the
   view's owner by window token among the live Activities (latest resumed as a fallback),
@@ -202,7 +202,7 @@ Nothing yet.
 
 ### Added
 
-- **Settings button in the profile header.** A Feurstagram icon (the diamond mark, drawn in code
+- **Settings button in the profile header.** A stillframe icon (the diamond mark, drawn in code
   as a 24-unit line icon) sits in the header of the signed-in user's own profile, just before the
   ☰ menu, and opens the settings on a tap. `ProfileSettingsButton` keeps it there with a window
   layout listener that re-adds it when Instagram rebuilds the header. The own profile is told from
@@ -527,8 +527,8 @@ Nothing yet.
 ## v450-0-0-50-77
 
 ### Changed
-- **New official Instagram account.** Feurstagram moved to a new account,
-  [@feurstagram_off](https://www.instagram.com/feurstagram_off/). The card shown after an
+- **New official Instagram account.** stillframe moved to a new account,
+  [@stillframe_off](https://www.instagram.com/stillframe_off/). The card shown after an
   install or update now introduces it as the new account, and *Follow* opens it. The card
   runs once per update, so users who already dismissed it for the old account see it again
   with this release.
@@ -541,19 +541,19 @@ Nothing yet.
 
 ### Added
 - **Follow the official account.** The first launch after installing or updating
-  FeurStagram shows a card inviting the user to follow
-  [@feurstagram_official](https://www.instagram.com/feurstagram_official/), where every
+  stillframe shows a card inviting the user to follow
+  [@stillframe_official](https://www.instagram.com/stillframe_official/), where every
   release is announced. *Follow* opens the profile inside the app, *Not now* closes it.
   "After an install or update" is read from the package's `lastUpdateTime`, not its
   versionName, so a re-release on the same Instagram base counts too; it is shown once per
   install or update, and the "What's new" card only runs once it has been dismissed.
 - **Website: Instagram without Reels pages, guides and a press kit.** A landing page for
   "Instagram without Reels" comparing the ways to hide Reels, guides (removing Reels on
-  Android, Instagram without the feed, DFInstagram alternative, Feurstagram vs ScrollGuard vs
+  Android, Instagram without the feed, DFInstagram alternative, stillframe vs ScrollGuard vs
   WallHabit, the EU's findings on Instagram's addictive design), a press kit, a French
   version of the main pages, structured data, `hreflang` pairs and a `sitemap.xml`.
 - The website shows the total download count, loaded from GitHub when the page opens, and
-  the official contact address, feurstagram@gmail.com.
+  the upstream project’s contact address.
 
 ### Fixed
 - **Deep links keep working on Instagram 446.** Instagram 446 reshaped the family-app scope
@@ -562,12 +562,12 @@ Nothing yet.
   reading both key hashes from it. The patch failed to apply, which would have sent shared
   posts, reels and profiles back to the home feed. It now matches either form, the new one by
   structure alone.
-- The website's canonical and Open Graph URLs pointed at `/Feurstagram/`, which returns 404 on
-  GitHub Pages; they now use `/FeurStagram/`.
+- The website's canonical and Open Graph URLs pointed at `/stillframe/`, which returns 404 on
+  GitHub Pages; they now use `/stillframe/`.
 
 ### Changed
 - **The settings page opens with an animation.** Long-pressing Home now brings the
-  Feurstagram settings page in with a short rise-and-fade instead of it appearing at once.
+  stillframe settings page in with a short rise-and-fade instead of it appearing at once.
 - Updated to Instagram 446.0.0.49.77.
 - The README's download badge shows the total number of downloads, and the README lists the
   official contact address.
@@ -620,12 +620,12 @@ Nothing yet.
   Development only, never enabled in a release.
 
 ### Changed
-- **Feurstagram's own screens are redesigned in Material 3 Expressive,
+- **stillframe's own screens are redesigned in Material 3 Expressive,
   monochrome.** No more purple: white is the only accent. Options are grouped
   into connected lists with large outer corners, buttons are pills, section
   labels are sentence case, and the headline is larger and tighter. Settings,
   the update pages, the confirmations and the first-run guide all share it.
-- **Every Feurstagram screen now fits any device.** They pad themselves against
+- **Every stillframe screen now fits any device.** They pad themselves against
   the system bars and the display cutout, so the action buttons are no longer
   hidden behind a three-button navigation bar; the scrolling area shrinks to
   what is actually on screen instead of being cropped; and the content column is

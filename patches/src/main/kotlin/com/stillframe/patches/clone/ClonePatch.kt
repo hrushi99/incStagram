@@ -1,0 +1,172 @@
+package com.stillframe.patches.clone
+
+import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
+import app.morphe.patcher.patch.BytecodePatchContext
+import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.resourcePatch
+import app.morphe.patcher.patch.stringOption
+import app.morphe.util.asSequence
+import app.morphe.util.findElementByAttributeValue
+import app.morphe.util.findMutableMethodOf
+import app.morphe.util.getReference
+import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction21c
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
+import com.android.tools.smali.dexlib2.immutable.reference.ImmutableStringReference
+import com.stillframe.patches.shared.Constants.COMPATIBILITY_INSTAGRAM
+import org.w3c.dom.Element
+
+private const val ORIGINAL_PACKAGE_NAME = "com.instagram.android"
+
+private fun setAppLabel(manifest: Element, label: String) {
+    val application = manifest.getElementsByTagName("application").item(0) as Element
+    application.setAttribute("android:label", label)
+    for (node in application.getElementsByTagName("category").asSequence()) {
+        val category = node as Element
+        if (category.getAttribute("android:name") == "android.intent.category.LAUNCHER") {
+            val filter = category.parentNode as Element
+            filter.removeAttribute("android:label")
+            (filter.parentNode as Element).setAttribute("android:label", label)
+        }
+    }
+}
+
+@Suppress("unused")
+val appLabelPatch = resourcePatch(
+    name = "App display name",
+    description = "Sets the application and launcher labels to stillframe.",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_INSTAGRAM)
+    execute {
+        document("AndroidManifest.xml").use { setAppLabel(it.documentElement, "stillframe") }
+    }
+}
+
+@Suppress("unused")
+val clonePatch = resourcePatch(
+    name = "Clone",
+    description = "Renames the package and app label so the patched build installs " +
+        "alongside a stock Instagram instead of replacing it.",
+    default = false,
+) {
+    compatibleWith(COMPATIBILITY_INSTAGRAM)
+
+    val packageName by stringOption(
+        key = "packageName",
+        default = "com.instagram.android.stillframe",
+        title = "Package name",
+        description = "A new package name for the patched app.",
+        required = true,
+    ) {
+        it!!.matches(Regex("^[a-z]\\w*(\\.[a-z]\\w*)+$"))
+    }
+
+    val appName by stringOption(
+        key = "appName",
+        default = "stillframe",
+        title = "App name",
+        description = "Application and launcher label for the clone.",
+        required = true,
+    )
+
+    var bytecodePatchContext: BytecodePatchContext? = null
+
+    dependsOn(
+        appLabelPatch,
+        // Expose the bytecode context so we can rewrite string references from
+        // within this resource patch.
+        bytecodePatch {
+            execute {
+                bytecodePatchContext = this
+            }
+        },
+    )
+
+    execute {
+        val newPackageName = packageName!!
+
+        // Pairs of (original authority, renamed authority).
+        val providerReplacements = mutableListOf<Pair<String, String>>()
+
+        document("AndroidManifest.xml").use { document ->
+            val manifest = document.documentElement
+
+            setAppLabel(manifest, appName!!)
+            manifest.setAttribute("package", newPackageName)
+
+            val permissions = manifest.getElementsByTagName("permission")
+            val usesPermissions = manifest.getElementsByTagName("uses-permission")
+
+            permissions.asSequence().map { it as Element }.forEach {
+                val oldName = it.getAttribute("android:name")
+                if (oldName.startsWith('.')) return@forEach
+                val newName = oldName.replace(ORIGINAL_PACKAGE_NAME, newPackageName)
+                it.setAttribute("android:name", newName)
+
+                usesPermissions
+                    .findElementByAttributeValue("android:name", oldName)
+                    ?.setAttribute("android:name", newName)
+            }
+
+            val providers = manifest.getElementsByTagName("provider").asSequence().map { it as Element }
+            for (provider in providers) {
+                val oldAuthority = provider.getAttribute("android:authorities")
+                val newAuthority =
+                    if (oldAuthority.startsWith("$ORIGINAL_PACKAGE_NAME.")) {
+                        oldAuthority.replaceFirst(ORIGINAL_PACKAGE_NAME, newPackageName)
+                    } else {
+                        "${newPackageName}_$oldAuthority"
+                    }
+
+                provider.setAttribute("android:authorities", newAuthority)
+                providerReplacements.add(oldAuthority to newAuthority)
+            }
+        }
+
+        // Rewrite the package name (and provider authorities) wherever they are
+        // referenced as string constants in the bytecode, otherwise some
+        // surfaces (e.g. video stories playing audio only) break in the clone.
+        context(bytecodePatchContext!!) {
+            transformStringReferences { string ->
+                if (string == ORIGINAL_PACKAGE_NAME) {
+                    return@transformStringReferences newPackageName
+                }
+                val matched = providerReplacements.find { string.contains(it.first) }
+                if (matched != null) {
+                    string.replaceFirst(matched.first, matched.second)
+                } else {
+                    null
+                }
+            }
+        }
+        bytecodePatchContext = null
+    }
+}
+
+context(patchContext: BytecodePatchContext)
+private fun transformStringReferences(transform: (str: String) -> String?) {
+    patchContext.getAllClassesWithStrings().forEach { classDef ->
+        val mutableClass by lazy { patchContext.mutableClassDefBy(classDef) }
+
+        classDef.methods.forEach { method ->
+            val mutableMethod by lazy { mutableClass.findMutableMethodOf(method) }
+
+            method.implementation?.instructions?.forEachIndexed { index, instruction ->
+                val string = instruction.getReference<StringReference>()?.string
+                    ?: return@forEachIndexed
+                val transformed = transform(string) ?: return@forEachIndexed
+
+                mutableMethod.replaceInstruction(
+                    index,
+                    BuilderInstruction21c(
+                        Opcode.CONST_STRING,
+                        (instruction as OneRegisterInstruction).registerA,
+                        ImmutableStringReference(transformed),
+                    ),
+                )
+            }
+        }
+    }
+}

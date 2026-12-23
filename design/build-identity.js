@@ -1,6 +1,6 @@
 // Run by design/build-identity.py inside Sketch. Context: {sketch, wordmark, font}.
 //
-// Sets the identity in Google Sans Flex in design/sketch/FeurStagram.sketch:
+// Sets the identity in Google Sans Flex in design/sketch/stillframe.sketch:
 // redraws the "Marque / Mot-symbole" component from the shaped outlines, lays out
 // the compositions, logos and banners around its width, and moves the shared text
 // styles and the rules page to the new typeface. Everything else is kept.
